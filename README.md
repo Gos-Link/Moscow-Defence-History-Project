@@ -8,7 +8,7 @@
 
 Интерактивный исторический веб-проект, посвящённый **Битве за Москву (30.09.1941 – 20.04.1942)** во время Великой Отечественной войны. Работа подготовлена для конкурса **«Страницы народного подвига. Битва за Москву»** (КИПФИН).
 
-**Ссылка на сайт:** [[gos-link.github.io/Moscow-Defence-History-Project](https://img.shields.io/website?url=http%3A//www.website.com/path/to/page.html)](https://gos-link.github.io/Moscow-Defence-History-Project/)
+**Ссылка на сайт:** [![WebSite](https://img.shields.io/website?url=http%3A//www.website.com/path/to/page.html)](https://gos-link.github.io/Moscow-Defence-History-Project/)
 
 ---
 
