@@ -1,6 +1,6 @@
 # Оборона Москвы (1941–1942)
 
-[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-222?logo=githubpages&logoColor=fff&style=flat)(https://github.com)
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-222?logo=githubpages&logoColor=fff&style=flat)](https://github.com)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=fff&style=flat)
 ![CSS3](https://img.shields.io/badge/CSS-639?logo=css&logoColor=fff&style=flat)
