@@ -3,8 +3,8 @@
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-222?logo=githubpages&logoColor=fff&style=flat)](https://github.com)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=fff&style=flat)](scr/index.html)
-![CSS3](https://img.shields.io/badge/CSS-639?logo=css&logoColor=fff&style=flat)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=000&style=flat)
+[![CSS3](https://img.shields.io/badge/CSS-639?logo=css&logoColor=fff&style=flat)](scr/style.css)
+[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=000&style=flat)](scr/script.js)
 
 Интерактивный исторический веб-проект, посвящённый **Битве за Москву (30.09.1941 – 20.04.1942)** во время Великой Отечественной войны. Работа подготовлена для конкурса **«Страницы народного подвига. Битва за Москву»** (КИПФИН).
 
