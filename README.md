@@ -1,6 +1,6 @@
 # Оборона Москвы (1941–1942)
 
-![GitHub Pages](https://shields.io)
+![GitHub Pages](https://github.io)
 ![License](https://shields.io)
 ![HTML5](https://shields.io)
 ![CSS3](https://shields.io)
@@ -8,7 +8,7 @@
 
 Интерактивный исторический веб-проект, посвящённый **Битве за Москву (30.09.1941 – 20.04.1942)** во время Великой Отечественной войны. Работа подготовлена для конкурса **«Страницы народного подвига. Битва за Москву»** (КИПФИН).
 
-**Ссылка на сайт:** [gos-link.github.io/Moscow-Defence-History-Project](https://github.io)
+**Ссылка на сайт:** [gos-link.github.io/Moscow-Defence-History-Project](https://gos-link.github.io/Moscow-Defence-History-Project/)
 
 ---
 
