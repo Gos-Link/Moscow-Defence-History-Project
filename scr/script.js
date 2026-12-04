@@ -64,8 +64,29 @@ function videoEl(c) {
     var v = document.createElement("video");
     v.preload = "auto";
     v.setAttribute("playsinline", "");
-    v.src = COMMONS + encodeURIComponent(c.commons) +
+    var url = COMMONS + encodeURIComponent(c.commons) +
         (c.start ? "#t=" + c.start : "");
+
+    // Видео начинает грузиться только когда блок виден,
+    // чтобы несколько роликов не качались одновременно.
+    function load() {
+        if (!v.getAttribute("src")) {
+            v.src = url;
+        }
+    }
+    v._load = load;
+
+    if ("IntersectionObserver" in window) {
+        var io = new IntersectionObserver(function (e) {
+            if (e[0].isIntersecting) {
+                load();
+                io.disconnect();
+            }
+        }, { rootMargin: "200px" });
+        io.observe(v);
+    } else {
+        load();
+    }
     return v;
 }
 
@@ -100,6 +121,7 @@ function playerEl(c) {
     }
 
     function toggle() {
+        v._load();
         if (v.paused) {
             if (v.currentTime < c.start || v.currentTime >= c.end) {
                 v.currentTime = c.start;
@@ -113,7 +135,69 @@ function playerEl(c) {
         }
     }
 
-    var pb = btn("▶", "pb", toggle);
+    var box = document.createElement("div");
+    box.className = "vbox";
+    var spin = document.createElement("div");
+    spin.className = "spin";
+    spin.setAttribute("role", "status");
+    spin.setAttribute("aria-label", "Загрузка");
+    var buf = document.createElement("div");
+    buf.className = "buf";
+    var err = document.createElement("div");
+    err.className = "verr";
+    err.textContent = "Не удалось загрузить видео. Проверьте интернет и нажмите ▶ ещё раз.";
+
+    function busy(on) {
+        spin.classList.toggle("on", on);
+    }
+
+    function showBuf() {
+        var b = v.buffered;
+        var t = v.currentTime;
+        for (var i = 0; i < b.length; i++) {
+            if (t >= b.start(i) - 0.5 && t <= b.end(i) + 0.5) {
+                var e = Math.min(b.end(i), c.end || b.end(i));
+                var p = len > 0 ? (e - c.start) / len * 100 : 0;
+                buf.style.width = Math.max(0, Math.min(100, p)) + "%";
+                return;
+            }
+        }
+    }
+
+    ["loadstart", "waiting", "seeking", "stalled"].forEach(function (n) {
+        v.addEventListener(n, function () {
+            if (v.getAttribute("src") && v.readyState < 3) {
+                busy(true);
+            }
+        });
+    });
+    ["canplay", "playing", "seeked", "loadeddata"].forEach(function (n) {
+        v.addEventListener(n, function () {
+            if (v.readyState >= 3) {
+                busy(false);
+            }
+        });
+    });
+    v.addEventListener("pause", function () {
+        if (v.readyState >= 3) {
+            busy(false);
+        }
+    });
+    v.addEventListener("progress", showBuf);
+    v.addEventListener("error", function () {
+        busy(false);
+        err.classList.add("on");
+    });
+
+    var pb = btn("▶", "pb", function () {
+        err.classList.remove("on");
+        toggle();
+        if (!v.paused || v.getAttribute("src")) {
+            if (v.readyState < 3) {
+                busy(true);
+            }
+        }
+    });
     pb.setAttribute("aria-label", "Воспроизвести / пауза");
 
     var mb = btn("🔊", "mb", function () {
@@ -160,7 +244,11 @@ function playerEl(c) {
         }));
     }
 
-    wrap.appendChild(v);
+    box.appendChild(v);
+    box.appendChild(buf);
+    box.appendChild(spin);
+    box.appendChild(err);
+    wrap.appendChild(box);
     wrap.appendChild(bar);
     show();
 
