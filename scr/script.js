@@ -41,7 +41,7 @@ var FILMS = {
         title: "«Зоя» (1944, реж. Л. Арнштам)",
         text: "Фрагмент фильма о Зое Космодемьянской.",
         q: "Зоя 1944 Арнштам фильм",
-        clip: { commons: "1944._Зоя.webm", start: null, end: null }
+        clip: { commons: "1944._Зоя.webm", start: 720, end: 2100 }
     }
 };
 
@@ -62,9 +62,10 @@ function btn(label, cls, fn) {
 
 function videoEl(c) {
     var v = document.createElement("video");
-    v.preload = "metadata";
+    v.preload = "auto";
     v.setAttribute("playsinline", "");
-    v.src = COMMONS + encodeURIComponent(c.commons);
+    v.src = COMMONS + encodeURIComponent(c.commons) +
+        (c.start ? "#t=" + c.start : "");
     return v;
 }
 
