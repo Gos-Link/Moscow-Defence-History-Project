@@ -1,4 +1,3 @@
-
 var COMMONS = "https://commons.wikimedia.org/wiki/Special:FilePath/";
 var FINDER = /[?&]clip(&|=|$)/.test(location.search);
 var RAZGROM = "Разгром немецких войск под Москвой (1942) документальный фильм.webm";
@@ -389,6 +388,50 @@ function filmEl(f) {
     return box;
 }
 
+// ---------- Иллюстрации (кладите файлы в assets/images/) ----------
+var PH = {
+    typhoon:  { src: "assets/images/typhoon.jpg",  cap: "Немецкая колонна на дороге к Вязьме, октябрь 1941.", need: "Архивное фото: наступление вермахта (операция «Тайфун»), октябрь 1941" },
+    zhukov:   { src: "assets/images/zhukov.jpg",   cap: "Г. К. Жуков, командующий Западным фронтом.", need: "Портрет Г. К. Жукова, осень 1941" },
+    siege:    { src: "assets/images/siege.jpg",    cap: "Москва осенью 1941: баррикады и противотанковые ежи.", need: "Москва, осадное положение: ежи, баррикады, патруль" },
+    tula:     { src: "assets/images/tula.jpg",     cap: "Оборона Тулы: рабочий отряд и орудия на окраине.", need: "Оборона Тулы, октябрь–ноябрь 1941" },
+    parade:   { src: "assets/images/parade.jpg",   cap: "Парад на Красной площади, 7 ноября 1941 года.", need: "Парад 7 ноября 1941 на Красной площади" },
+    dubosekovo:{ src: "assets/images/dubosekovo.jpg", cap: "Волоколамское направление, ноябрь 1941.", need: "Бои на Волоколамском шоссе / 316-я дивизия Панфилова" },
+    counter:  { src: "assets/images/counter.jpg",  cap: "Контрнаступление под Москвой, декабрь 1941.", need: "Лыжники и пехота в контрнаступлении, декабрь 1941" },
+    klin:     { src: "assets/images/klin.jpg",     cap: "Освобождённый Клин, декабрь 1941.", need: "Освобождение Клина или Истры, разрушенный город" },
+    spring:   { src: "assets/images/spring.jpg",   cap: "Освобождённая территория Подмосковья, зима 1942.", need: "Подмосковье, январь–апрель 1942: трофеи, освобождённые деревни" },
+    militia:  { src: "assets/images/militia.jpg",  cap: "Запись в народное ополчение, лето 1941.", need: "Очередь добровольцев в ополчение, Москва, июль 1941" },
+    zoya:     { src: "assets/images/zoya.jpg",     cap: "Зоя Космодемьянская (1923–1941).", need: "Портрет Зои Космодемьянской" }
+};
+
+var phN = 0;
+
+function photoEl(key) {
+    var p = PH[key];
+    var fig = document.createElement("figure");
+    fig.className = "ph " + (phN++ % 2 ? "r2" : "r1");
+
+    var pw = document.createElement("div");
+    pw.className = "pw";
+    pw.setAttribute("data-need", "Здесь будет фото:\n" + p.need);
+
+    var img = document.createElement("img");
+    img.alt = p.cap;
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.onerror = function () {
+        fig.classList.add("miss");
+    };
+    img.src = p.src;
+
+    var cap = document.createElement("figcaption");
+    cap.textContent = p.cap;
+
+    pw.appendChild(img);
+    fig.appendChild(pw);
+    fig.appendChild(cap);
+    return fig;
+}
+
 var SECS = [
     ["home", "Главная"],
     ["timeline", "Хронология"],
@@ -442,13 +485,13 @@ var B = ["#8fb4e0", "#3a5f9c"];
 var R = ["#B22222", "#7a1414"];
 
 var AR = [
-    [40, 238, 150, 152, 14].concat(B),
-    [70, 300, 200, 246, 12].concat(B),
-    [70, 215, 100, 100, 9].concat(B),
-    [95, 452, 122, 352, 14].concat(B),
-    [100, 440, 210, 392, 12].concat(B),
-    [210, 388, 284, 298, 12].concat(B),
-    [228, 400, 268, 376, 8].concat(B),
+    [48, 238, 148, 152, 12].concat(B),
+    [60, 306, 196, 252, 11].concat(B),
+    [50, 176, 92, 104, 9].concat(B),
+    [88, 458, 118, 356, 13].concat(B),
+    [112, 438, 196, 398, 11].concat(B),
+    [212, 382, 282, 300, 11].concat(B),
+    [232, 408, 264, 392, 8].concat(B),
     [158, 108, 206, 84, 8].concat(B),
     [155, 48, 172, 72, 10].concat(R),
     [272, 108, 242, 120, 10].concat(R),
@@ -522,7 +565,9 @@ function go(id) {
 
 var tl = document.getElementById("tl");
 
-EV.forEach(function (e) {
+var EVPH = ["typhoon", "zhukov", "siege", "tula", "parade", "dubosekovo", "counter", "klin", "spring"];
+
+EV.forEach(function (e, n) {
     var li = document.createElement("li");
     li.innerHTML = '<button aria-expanded="false"><span class="tag"></span><span class="t"></span><span class="x"></span></button>';
     li.querySelector(".tag").textContent = e[0];
@@ -535,6 +580,7 @@ EV.forEach(function (e) {
             resetFilm(li);
         }
     };
+    li.appendChild(photoEl(EVPH[n]));
     if (e[3]) {
         [].concat(e[3]).forEach(function (f) {
             li.appendChild(filmEl(f));
@@ -553,7 +599,7 @@ AR.forEach(function (a) {
     var uy = dy / len;
     var nx = -uy;
     var ny = ux;
-    var w = a[4];
+    var w = a[4] * 1.15;
     var headLen = w * 1.7;
     var headW = w * 1.05;
     var bx = a[2] - ux * headLen;
@@ -575,10 +621,109 @@ AR.forEach(function (a) {
         }).join(" "),
         fill: a[5],
         stroke: a[6],
-        "stroke-width": 1.2,
+        "stroke-width": 1.8,
         "stroke-linejoin": "round",
-        opacity: .92
+        "fill-opacity": .55
     }));
+});
+
+// ---------- Линии фронта и дивизии (в стиле штабной карты) ----------
+var FR = [
+    "M236 46C150 38 80 40 66 70C50 110 70 150 60 200C50 250 70 300 100 330C90 380 100 420 120 470",
+    "M248 56C268 76 255 100 262 125C268 150 252 175 258 205C262 235 250 255 268 275C285 262 305 262 300 285C295 310 262 330 255 350C248 375 262 395 255 420"
+];
+
+var CENTER = [272, 200];
+
+function sampleFront(d) {
+    var n = d.match(/-?\d+\.?\d*/g).map(Number);
+    var pts = [];
+    var px = n[0];
+    var py = n[1];
+    for (var i = 2; i + 5 < n.length + 0; i += 6) {
+        for (var t = 0; t <= 1.0001; t += 0.05) {
+            var u = 1 - t;
+            pts.push([
+                u * u * u * px + 3 * u * u * t * n[i] + 3 * u * t * t * n[i + 2] + t * t * t * n[i + 4],
+                u * u * u * py + 3 * u * u * t * n[i + 1] + 3 * u * t * t * n[i + 3] + t * t * t * n[i + 5]
+            ]);
+        }
+        px = n[i + 4];
+        py = n[i + 5];
+    }
+    var cum = [0];
+    for (var k = 1; k < pts.length; k++) {
+        cum.push(cum[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
+    }
+    return function (f) {
+        var L = f * cum[cum.length - 1];
+        var k2 = 1;
+        while (k2 < cum.length - 1 && cum[k2] < L) {
+            k2++;
+        }
+        var a = pts[k2 - 1];
+        var b = pts[k2];
+        var seg = cum[k2] - cum[k2 - 1] || 1;
+        var r = (L - cum[k2 - 1]) / seg;
+        var dx = b[0] - a[0];
+        var dy = b[1] - a[1];
+        var m = Math.hypot(dx, dy) || 1;
+        return { x: a[0] + dx * r, y: a[1] + dy * r, nx: -dy / m, ny: dx / m };
+    };
+}
+
+var frg = document.getElementById("fr");
+
+FR.forEach(function (d) {
+    var g = mk("g", { fill: "none", "stroke-linecap": "butt", "stroke-linejoin": "round" });
+    // враг: основная линия + зубцы
+    g.appendChild(mk("path", { d: d, stroke: "#27456f", "stroke-width": 3.4, transform: "translate(-6 0)" }));
+    g.appendChild(mk("path", { d: d, stroke: "#27456f", "stroke-width": 10, "stroke-dasharray": "2.2 9", transform: "translate(-9 0)" }));
+    // наши: сплошная линия с пунктирной подсветкой
+    g.appendChild(mk("path", { d: d, stroke: "#B22222", "stroke-width": 4, transform: "translate(6 0)" }));
+    g.appendChild(mk("path", { d: d, stroke: "#F4D9C8", "stroke-width": 1, "stroke-dasharray": "5 5", transform: "translate(6 0)" }));
+    frg.appendChild(g);
+});
+
+// [фронт, положение 0..1, сторона g|s, тип i|t|a]
+var UNITS = [
+    [0, .21, "g", "i"], [0, .45, "g", "t"], [0, .80, "g", "a"],
+    [0, .33, "s", "i"], [0, .58, "s", "i"], [0, .93, "s", "a"],
+    [1, .20, "g", "i"], [1, .50, "g", "t"], [1, .80, "g", "i"],
+    [1, .12, "s", "a"], [1, .38, "s", "i"], [1, .66, "s", "t"], [1, .97, "s", "i"]
+];
+
+var fronts = FR.map(sampleFront);
+var unitsG = document.getElementById("un");
+
+UNITS.forEach(function (u) {
+    var p = fronts[u[0]](u[1]);
+    var nx = p.nx;
+    var ny = p.ny;
+    if ((p.x - CENTER[0]) * nx + (p.y - CENTER[1]) * ny < 0) {
+        nx = -nx;
+        ny = -ny;
+    }
+    var off = u[2] === "g" ? 21 : -17;
+    var x = p.x + nx * off;
+    var y = p.y + ny * off;
+    var our = u[2] === "s";
+    var g = mk("g", { transform: "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ")" });
+
+    g.appendChild(mk("rect", {
+        x: -9, y: -6, width: 18, height: 12,
+        fill: our ? "#B22222" : "#4d6d9e",
+        stroke: "#1E1E1E", "stroke-width": 1.3
+    }));
+    var ic = { stroke: "#fff", "stroke-width": 1.3, fill: "none" };
+    if (u[3] === "i") {
+        g.appendChild(mk("path", { d: "M-6 -3.5L6 3.5M6 -3.5L-6 3.5", stroke: "#fff", "stroke-width": 1.4 }));
+    } else if (u[3] === "t") {
+        g.appendChild(mk("ellipse", { cx: 0, cy: 0, rx: 5, ry: 2.8, stroke: ic.stroke, "stroke-width": 1.3, fill: "none" }));
+    } else {
+        g.appendChild(mk("circle", { cx: 0, cy: 0, r: 2.2, fill: "#fff" }));
+    }
+    unitsG.appendChild(g);
 });
 
 var nodes = document.getElementById("nodes");
@@ -615,29 +760,58 @@ function pick(i) {
     });
 }
 
+var STAR = "0,-11 2.9,-3.6 10.5,-3.4 4.5,1.4 6.5,8.8 0,4.5 -6.5,8.8 -4.5,1.4 -10.5,-3.4 -2.9,-3.6";
+var FORT = {
+    "Тула": 1, "Можайск": 1
+};
+var KEY = {
+    "Калинин": 1, "Вязьма": 1, "Смоленск": 1, "Брянск": 1, "Орёл": 1
+};
+
 PL.forEach(function (p, i) {
     var g = mk("g", { "class": "n" });
     var selectable = p[6] !== "plain";
-    var radius = p[6] === "red" ? 6 : (i === 0 ? 7 : (selectable ? 5 : 3));
-    var fill = p[6] === "red" ? "#B22222" : (i === 0 ? "#9E2A2B" : "#fff");
+    var isMoscow = i === 0;
+    var isFort = FORT[p[0]];
+    var isKey = KEY[p[0]];
+    var cx = p[1];
+    var cy = p[2];
 
-    g.appendChild(mk("circle", {
-        cx: p[1],
-        cy: p[2],
-        r: radius,
-        fill: fill,
-        stroke: p[6] === "red" ? "#fff" : "#1E1E1E",
-        "stroke-width": p[6] === "red" ? 2 : 1.8
-    }));
+    if (isMoscow) {
+        g.appendChild(mk("polygon", {
+            "class": "mk", points: STAR, fill: "#9E2A2B", stroke: "#1E1E1E", "stroke-width": 1.6,
+            transform: "translate(" + cx + " " + cy + ") scale(1.25)", "stroke-linejoin": "round"
+        }));
+    } else if (isFort) {
+        g.appendChild(mk("path", {
+            "class": "mk", d: "M-7 7V-4H-4V-7H-1.5V-4H1.5V-7H4V-4H7V7Z", fill: "#4A5335", stroke: "#1E1E1E",
+            "stroke-width": 1.6, "stroke-linejoin": "round", transform: "translate(" + cx + " " + cy + ") scale(1.1)"
+        }));
+    } else if (isKey) {
+        g.appendChild(mk("circle", { "class": "mk", cx: cx, cy: cy, r: 6.5, fill: "#fff", stroke: "#1E1E1E", "stroke-width": 2.4 }));
+        g.appendChild(mk("circle", { cx: cx, cy: cy, r: 2.4, fill: "#1E1E1E" }));
+    } else {
+        var small = p[6] === "red" ? 6 : (selectable ? 4 : 2.6);
+        g.appendChild(mk("circle", {
+            cx: cx, cy: cy, r: small,
+            fill: p[6] === "red" ? "#B22222" : "#fff",
+            stroke: p[6] === "red" ? "#fff" : "#1E1E1E",
+            "stroke-width": p[6] === "red" ? 2 : 1.6
+        }));
+    }
 
+    var big = isMoscow || isFort || isKey;
+    var dx = p[3] * (big ? 1.5 : 1);
     var label = mk("text", {
-        x: p[1] + p[3],
-        y: p[2] + p[4],
+        x: cx + dx,
+        y: cy + p[4] + (big && p[4] < 0 ? -3 : 0),
         "text-anchor": p[5]
     });
     label.textContent = p[0];
-    if (i === 0) {
-        label.setAttribute("style", "font-size:14px");
+    if (isMoscow) {
+        label.setAttribute("style", "font-size:16px");
+    } else if (isFort || isKey) {
+        label.setAttribute("style", "font-size:13px;font-weight:700");
     }
     g.appendChild(label);
 
@@ -671,11 +845,151 @@ PL.forEach(function (p, i) {
     nodes.appendChild(g);
 });
 
+[].forEach.call(document.querySelectorAll("[data-photo]"), function (slot) {
+    slot.appendChild(photoEl(slot.dataset.photo));
+});
+
 [].forEach.call(document.querySelectorAll("[data-film]"), function (slot) {
     slot.dataset.film.split(",").forEach(function (k) {
         slot.appendChild(filmEl(FILMS[k.trim()]));
     });
 });
+
+// ---------- Фоновая музыка (файлы кладите в assets/audio/) ----------
+var TRACKS = [
+    { title: "«Прощание славянки» (марш)", src: "assets/audio/track1.mp3" },
+    { title: "«Священная война» (1941)", src: "assets/audio/track2.mp3" },
+    { title: "«Варшавянка»", src: "assets/audio/track3.mp3" },
+    { title: "Чайковский. «Славянский марш»", src: "assets/audio/track4.mp3" }
+];
+
+(function () {
+    var root = document.getElementById("aud");
+    if (!root) {
+        return;
+    }
+    var pp = document.getElementById("aud-pp");
+    var ti = document.getElementById("aud-ti");
+    var mo = document.getElementById("aud-mo");
+    var pv = document.getElementById("aud-pv");
+    var nx = document.getElementById("aud-nx");
+    var mu = document.getElementById("aud-mu");
+    var vo = document.getElementById("aud-vo");
+
+    var a = new Audio();
+    a.preload = "none";
+    var cur = 0;
+    var fails = 0;
+    var userPaused = false;
+
+    try {
+        var sv = parseFloat(localStorage.getItem("aud-vol"));
+        if (!isNaN(sv)) {
+            vo.value = sv;
+        }
+    } catch (e) {}
+    a.volume = parseFloat(vo.value);
+
+    function paint() {
+        pp.textContent = a.paused ? "▶" : "❚❚";
+        pp.setAttribute("aria-label", a.paused ? "Играть" : "Пауза");
+        mu.textContent = a.muted || a.volume === 0 ? "🔇" : "🔊";
+        mu.setAttribute("aria-label", a.muted ? "Включить звук" : "Выключить звук");
+    }
+
+    function setTrack(n, play) {
+        cur = (n + TRACKS.length) % TRACKS.length;
+        a.src = TRACKS[cur].src;
+        ti.textContent = "♪ " + TRACKS[cur].title;
+        if (play) {
+            start();
+        }
+        paint();
+    }
+
+    function start() {
+        var p = a.play();
+        if (p && p.catch) {
+            p.catch(function () {});
+        }
+    }
+
+    pp.onclick = function () {
+        if (a.paused) {
+            userPaused = false;
+            start();
+        } else {
+            userPaused = true;
+            a.pause();
+        }
+    };
+    nx.onclick = function () {
+        fails = 0;
+        setTrack(cur + 1, !userPaused || !a.paused);
+    };
+    pv.onclick = function () {
+        fails = 0;
+        setTrack(cur - 1, !userPaused || !a.paused);
+    };
+    mu.onclick = function () {
+        a.muted = !a.muted;
+        paint();
+    };
+    vo.oninput = function () {
+        a.volume = parseFloat(vo.value);
+        a.muted = false;
+        try {
+            localStorage.setItem("aud-vol", vo.value);
+        } catch (e) {}
+        paint();
+    };
+    mo.onclick = function () {
+        var open = root.classList.toggle("open");
+        mo.setAttribute("aria-expanded", open);
+    };
+
+    a.addEventListener("play", paint);
+    a.addEventListener("pause", paint);
+    a.addEventListener("volumechange", paint);
+    a.addEventListener("playing", function () {
+        fails = 0;
+    });
+    a.addEventListener("ended", function () {
+        setTrack(cur + 1, true);
+    });
+    a.addEventListener("error", function () {
+        fails++;
+        if (fails < TRACKS.length) {
+            setTrack(cur + 1, !userPaused);
+        } else {
+            ti.textContent = "♪ Нет файлов в assets/audio";
+            a.removeAttribute("src");
+            paint();
+        }
+    });
+
+    setTrack(0, false);
+
+    // Политика автовоспроизведения: музыка стартует после первого касания страницы.
+    function firstGesture(e) {
+        if (root.contains(e.target)) {
+            cleanup();
+            return;
+        }
+        cleanup();
+        if (!userPaused && a.paused) {
+            start();
+        }
+    }
+    function cleanup() {
+        ["pointerdown", "keydown", "touchstart"].forEach(function (n) {
+            document.removeEventListener(n, firstGesture, true);
+        });
+    }
+    ["pointerdown", "keydown", "touchstart"].forEach(function (n) {
+        document.addEventListener(n, firstGesture, true);
+    });
+})();
 
 pick(0);
 go((location.hash || "#home").slice(1));
