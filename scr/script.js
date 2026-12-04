@@ -1,4 +1,299 @@
 
+var COMMONS = "https://commons.wikimedia.org/wiki/Special:FilePath/";
+var FINDER = /[?&]clip(&|=|$)/.test(location.search);
+var RAZGROM = "Разгром немецких войск под Москвой (1942) документальный фильм.webm";
+
+var FILMS = {
+    parade: {
+        title: "«Разгром немецких войск под Москвой» (1942)",
+        text: "Сцена: парад на Красной площади 7 ноября 1941 года.",
+        q: "Разгром немецких войск под Москвой 1942 документальный фильм",
+        clip: { commons: RAZGROM, start: 900, end: 1380 }
+    },
+    militia: {
+        title: "«Разгром немецких войск под Москвой» (1942)",
+        text: "Сцена: запись москвичей в народное ополчение.",
+        q: "Разгром немецких войск под Москвой 1942 документальный фильм",
+        clip: { commons: RAZGROM, start: 330, end: 450 }
+    },
+    battle: {
+        title: "«Битва за Москву» (1985, реж. Ю. Озеров)",
+        text: "Эпизод: парад на Красной площади 7 ноября 1941 года.",
+        q: "Битва за Москву 1985 Озеров фильм"
+    },
+    zhivye: {
+        title: "«Живые и мёртвые» (1964, реж. А. Столпер)",
+        text: "Эпизод: сцены отступления и выхода из окружения летом–осенью 1941 года. Фильм не только про ополчение, но передаёт обстановку, в которой оно шло в бой.",
+        q: "Живые и мёртвые 1964 Столпер фильм"
+    },
+    podolsk: {
+        title: "«Подольские курсанты» (2020, реж. В. Шмелёв)",
+        text: "Эпизод: бой курсантов на Ильинском рубеже.",
+        q: "Подольские курсанты 2020 фильм"
+    },
+    panfilov: {
+        title: "«28 панфиловцев» (2016)",
+        text: "Эпизод: бой у разъезда Дубосеково 16 ноября 1941 года.",
+        q: "28 панфиловцев 2016 фильм",
+        note: "Справка: историки спорят о деталях подвига (число бойцов, подробности боя). Фильм — художественная версия событий."
+    },
+    zoya: {
+        title: "«Зоя» (1944, реж. Л. Арнштам)",
+        text: "Фрагмент фильма о Зое Космодемьянской.",
+        q: "Зоя 1944 Арнштам фильм",
+        clip: { commons: "1944._Зоя.webm", start: null, end: null }
+    }
+};
+
+function tc(s) {
+    var m = Math.floor(s / 60);
+    var x = Math.floor(s % 60);
+    return m + ":" + (x < 10 ? "0" : "") + x;
+}
+
+function btn(label, cls, fn) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = cls;
+    b.textContent = label;
+    b.onclick = fn;
+    return b;
+}
+
+function videoEl(c) {
+    var v = document.createElement("video");
+    v.preload = "metadata";
+    v.setAttribute("playsinline", "");
+    v.src = COMMONS + encodeURIComponent(c.commons);
+    return v;
+}
+
+// Плеер, который показывает только отрезок start–end, а не весь фильм
+function playerEl(c) {
+    var wrap = document.createElement("div");
+    wrap.className = "clip";
+
+    var v = videoEl(c);
+    var len = c.end - c.start;
+
+    var bar = document.createElement("div");
+    bar.className = "cbar";
+
+    var seek = document.createElement("input");
+    seek.type = "range";
+    seek.min = 0;
+    seek.max = len;
+    seek.step = 0.1;
+    seek.value = 0;
+    seek.setAttribute("aria-label", "Перемотка фрагмента");
+
+    var tm = document.createElement("span");
+    tm.className = "tm";
+
+    function show() {
+        var t = Math.min(Math.max(v.currentTime - c.start, 0), len);
+        seek.value = t;
+        tm.textContent = tc(t) + " / " + tc(len);
+    }
+
+    function toggle() {
+        if (v.paused) {
+            if (v.currentTime < c.start || v.currentTime >= c.end) {
+                v.currentTime = c.start;
+            }
+            var p = v.play();
+            if (p && p.catch) {
+                p.catch(function () {});
+            }
+        } else {
+            v.pause();
+        }
+    }
+
+    var pb = btn("▶", "pb", toggle);
+    pb.setAttribute("aria-label", "Воспроизвести / пауза");
+
+    var mb = btn("🔊", "mb", function () {
+        v.muted = !v.muted;
+        mb.textContent = v.muted ? "🔇" : "🔊";
+    });
+    mb.setAttribute("aria-label", "Звук");
+
+    v.addEventListener("loadedmetadata", function () {
+        v.currentTime = c.start;
+    });
+    v.addEventListener("timeupdate", function () {
+        if (v.currentTime >= c.end) {
+            v.pause();
+            v.currentTime = c.start;
+        }
+        show();
+    });
+    v.addEventListener("play", function () {
+        pb.textContent = "❚❚";
+    });
+    v.addEventListener("pause", function () {
+        pb.textContent = "▶";
+    });
+    v.addEventListener("click", toggle);
+    seek.addEventListener("input", function () {
+        v.currentTime = c.start + Number(seek.value);
+    });
+
+    bar.appendChild(pb);
+    bar.appendChild(seek);
+    bar.appendChild(tm);
+    bar.appendChild(mb);
+
+    if (wrap.requestFullscreen || wrap.webkitRequestFullscreen) {
+        bar.appendChild(btn("⛶", "fs", function () {
+            (wrap.requestFullscreen || wrap.webkitRequestFullscreen).call(wrap);
+        }));
+    }
+
+    wrap.appendChild(v);
+    wrap.appendChild(bar);
+    show();
+
+    wrap._reset = function () {
+        v.pause();
+    };
+
+    return wrap;
+}
+
+// Режим поиска таймкодов (адрес с ?clip): обычный плеер + кнопки
+function finderEl(c) {
+    var wrap = document.createElement("div");
+    wrap.className = "clip";
+
+    var v = videoEl(c);
+    v.controls = true;
+
+    var t = { start: null, end: null };
+    var out = document.createElement("p");
+    out.className = "fn";
+
+    function upd() {
+        out.textContent = "start: " + (t.start === null ? "?" : t.start) +
+            ", end: " + (t.end === null ? "?" : t.end);
+    }
+
+    function mark(key) {
+        return function () {
+            t[key] = Math.round(v.currentTime);
+            upd();
+        };
+    }
+
+    upd();
+    wrap.appendChild(v);
+    wrap.appendChild(btn("Начало = эта секунда", "play", mark("start")));
+    wrap.appendChild(btn("Конец = эта секунда", "play", mark("end")));
+    wrap.appendChild(out);
+    return wrap;
+}
+
+function ytEl(c) {
+    var wrap = document.createElement("div");
+    wrap.className = "clip";
+    wrap.appendChild(btn("▶ Смотреть фрагмент " + tc(c.start) + "–" + tc(c.end), "play", function () {
+        var fr = document.createElement("iframe");
+        fr.src = "https://www.youtube-nocookie.com/embed/" + c.yt +
+            "?start=" + c.start + "&end=" + c.end + "&autoplay=1&rel=0";
+        fr.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+        fr.allowFullscreen = true;
+        fr.title = "Фрагмент фильма";
+        wrap.textContent = "";
+        wrap.appendChild(fr);
+    }));
+    wrap._reset = function () {
+        wrap.replaceWith(ytEl(c));
+    };
+    return wrap;
+}
+
+function resetFilm(root) {
+    [].forEach.call(root.querySelectorAll(".clip"), function (c) {
+        if (c._reset) {
+            c._reset();
+        }
+    });
+}
+
+function filmEl(f) {
+    var box = document.createElement("div");
+    box.className = "film";
+
+    var tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = "В кино";
+
+    var title = document.createElement("h4");
+    title.textContent = f.title;
+
+    var text = document.createElement("p");
+    text.textContent = f.text;
+
+    box.appendChild(tag);
+    box.appendChild(title);
+    box.appendChild(text);
+
+    var c = f.clip;
+    var ready = c && c.start !== null && c.end !== null;
+
+    if (c && c.yt && ready) {
+        box.appendChild(ytEl(c));
+    } else if (c && c.commons && ready) {
+        box.appendChild(playerEl(c));
+    } else if (c && c.commons && FINDER) {
+        box.appendChild(finderEl(c));
+    }
+
+    if (ready) {
+        var cap = document.createElement("p");
+        cap.className = "fn";
+        cap.textContent = "Фрагмент " + tc(c.start) + "–" + tc(c.end) +
+            ". Источник: " + (c.yt ? "YouTube" : "Wikimedia Commons") + ".";
+        box.appendChild(cap);
+    }
+
+    if (f.note) {
+        var note = document.createElement("p");
+        note.className = "fn";
+        note.textContent = f.note;
+        box.appendChild(note);
+    }
+
+    if (!c) {
+        var cr = document.createElement("p");
+        cr.className = "cr";
+        var strong = document.createElement("strong");
+        strong.textContent = "Фильм охраняется авторским правом.";
+        cr.appendChild(strong);
+        cr.appendChild(document.createTextNode(" Видео здесь не показано, смотрите фильм в легальных источниках."));
+        box.appendChild(cr);
+    }
+
+    var link = document.createElement("a");
+    link.target = "_blank";
+    link.rel = "noopener";
+
+    if (c && c.commons) {
+        link.href = "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(c.commons);
+        link.textContent = "Фильм целиком";
+    } else if (c && c.yt) {
+        link.href = "https://www.youtube.com/watch?v=" + c.yt + "&t=" + c.start;
+        link.textContent = "Фильм целиком";
+    } else {
+        link.href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(f.q);
+        link.textContent = "Найти фильм";
+    }
+    box.appendChild(link);
+
+    return box;
+}
+
 var SECS = [
     ["home", "Главная"],
     ["timeline", "Хронология"],
@@ -13,7 +308,7 @@ var EV = [
     ["10 октября", "Жуков во главе Западного фронта", "Командующим фронтом назначен Г. К. Жуков. Оборона строилась на Можайской линии."],
     ["19 октября", "Осадное положение в Москве", "Государственный комитет обороны ввёл в городе осадное положение: комендантский час, строгий порядок."],
     ["24 октября", "Начало обороны Тулы", "Тула удерживалась до начала декабря и не дала врагу обойти Москву с юга. В 1976 году городу присвоено звание «Город-герой»."],
-    ["7 ноября", "Парад на Красной площади", "Войска прошли по площади и сразу уходили на фронт."],
+    ["7 ноября", "Парад на Красной площади", "Войска прошли по площади и сразу уходили на фронт.", [FILMS.parade, FILMS.battle]],
     ["15–16 ноября", "Второй этап наступления врага", "Бои на Волоколамском и Клинском направлениях, в районе Дубосеково."],
     ["5–6 декабря", "Контрнаступление", "Войска Калининского и Западного фронтов перешли в контрнаступление и отбросили врага от столицы."],
     ["11–15 декабря", "Освобождены Истра и Клин", "Враг отступал, разрушая города и сёла."],
@@ -26,9 +321,9 @@ var PL = [
     ["Калинин", 215, 80, -6, -6, "end", "city", "Калинин (Тверь)", "В 1931–1990 годах Тверь называлась Калинин. Город был оставлен врагу в середине октября 1941 года, освобождён 16 декабря. Здесь действовал Калининский фронт."],
     ["Можайск", 150, 142, -7, 4, "end", "city", "Можайск", "Центр Можайской линии обороны. Город оказался в руках врага в октябре, освобождён в январе 1942 года."],
     ["Тула", 290, 288, 8, 4, "start", "city", "Тула", "Оборона города с 24 октября по 5 декабря 1941 года сорвала планы врага обойти Москву с юга."],
-    ["Дубосеково", 205, 160, -8, 4, "end", "red", "Дубосеково", "Разъезд Дубосеково, 16 ноября 1941 года. Бои 316-й стрелковой дивизии генерала Панфилова на Волоколамском направлении."],
+    ["Дубосеково", 176, 126, -8, 4, "end", "red", "Дубосеково", "Разъезд Дубосеково, 16 ноября 1941 года. Бои 316-й стрелковой дивизии генерала Панфилова на Волоколамском направлении.", FILMS.panfilov],
     ["Петрищево", 222, 190, 8, 4, "start", "red", "Петрищево", "Деревня Петрищево. Здесь 29 ноября 1941 года была казнена Зоя Космодемьянская, участница диверсионной группы."],
-    ["Ильинский рубеж", 232, 220, 8, 4, "start", "red", "Ильинский рубеж", "Подольские курсанты 5–16 октября 1941 года удерживали Ильинские рубежи на Варшавском шоссе и выиграли время для подготовки обороны Москвы."],
+    ["Ильинский рубеж", 232, 220, 8, 4, "start", "red", "Ильинский рубеж", "Подольские курсанты 5–16 октября 1941 года удерживали Ильинские рубежи на Варшавском шоссе и выиграли время для подготовки обороны Москвы.", FILMS.podolsk],
     ["Десант Старчака", 172, 228, -8, 4, "end", "red", "Десант Старчака", "Воздушные десантники майора Старчака в октябре 1941 года вступили в бой с наступающими частями врага."],
     ["Мценск", 268, 368, 8, 4, "start", "red", "Мценск", "Под Мценском 4–11 октября 1941 года 4-я танковая бригада Катукова остановила наступление немецких танков."],
     ["Андреаполь", 82, 70, 0, -8, "middle", "plain"],
@@ -85,7 +380,15 @@ var bg = document.getElementById("bg");
 function toggleMenu(open) {
     menu.classList.toggle("on", open);
     bg.setAttribute("aria-expanded", open);
+    document.body.style.overflow = open ? "hidden" : "";
+    (open ? document.getElementById("x") : bg).focus();
 }
+
+document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && menu.classList.contains("on")) {
+        toggleMenu(false);
+    }
+});
 
 bg.onclick = function () {
     toggleMenu(true);
@@ -107,7 +410,10 @@ SECS.forEach(function (s) {
 });
 
 function go(id) {
-    if (!document.getElementById(id)) {
+    var known = SECS.some(function (s) {
+        return s[0] === id;
+    });
+    if (!known) {
         id = "home";
     }
     SECS.forEach(function (s) {
@@ -123,14 +429,22 @@ var tl = document.getElementById("tl");
 
 EV.forEach(function (e) {
     var li = document.createElement("li");
-    li.innerHTML = '<button aria-expanded="false"><span class="tag"></span><div class="t"></div><div class="x"></div></button>';
+    li.innerHTML = '<button aria-expanded="false"><span class="tag"></span><span class="t"></span><span class="x"></span></button>';
     li.querySelector(".tag").textContent = e[0];
     li.querySelector(".t").textContent = e[1];
     li.querySelector(".x").textContent = e[2];
     li.querySelector("button").onclick = function () {
         var opened = li.classList.toggle("open");
         this.setAttribute("aria-expanded", opened);
+        if (!opened) {
+            resetFilm(li);
+        }
     };
+    if (e[3]) {
+        [].concat(e[3]).forEach(function (f) {
+            li.appendChild(filmEl(f));
+        });
+    }
     tl.appendChild(li);
 });
 
@@ -195,6 +509,10 @@ function pick(i) {
     info.appendChild(title);
     info.appendChild(text);
 
+    if (p[9]) {
+        info.appendChild(filmEl(p[9]));
+    }
+
     SEL.forEach(function (s) {
         var active = s.i === i;
         s.g.classList.toggle("sel", active);
@@ -256,6 +574,12 @@ PL.forEach(function (p, i) {
     }
 
     nodes.appendChild(g);
+});
+
+[].forEach.call(document.querySelectorAll("[data-film]"), function (slot) {
+    slot.dataset.film.split(",").forEach(function (k) {
+        slot.appendChild(filmEl(FILMS[k.trim()]));
+    });
 });
 
 pick(0);
