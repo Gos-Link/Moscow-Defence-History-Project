@@ -556,7 +556,12 @@ a {
     color: #E6DFCF;
 }
 
-.cbar button {
+.cbar button,
+.tl .cbar button {
+    display: block;
+    flex: 0 0 auto;
+    width: auto;
+    border: 0;
     min-width: 40px;
     padding: 8px;
     border: 0;
@@ -567,8 +572,9 @@ a {
 }
 
 .cbar input {
-    flex: 1;
-    min-width: 0;
+    flex: 1 1 auto;
+    width: 0;
+    min-width: 60px;
     accent-color: #B22222;
 }
 
