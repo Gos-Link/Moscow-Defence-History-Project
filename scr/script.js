@@ -68,7 +68,7 @@ function videoEl(c) {
     return v;
 }
 
-// Плеер, который показывает только отрезок start–end, а не весь фильм
+// Плеер
 function playerEl(c) {
     var wrap = document.createElement("div");
     wrap.className = "clip";
@@ -162,7 +162,7 @@ function playerEl(c) {
     return wrap;
 }
 
-// Режим поиска таймкодов (адрес с ?clip): обычный плеер + кнопки
+// Таймкоды
 function finderEl(c) {
     var wrap = document.createElement("div");
     wrap.className = "clip";
