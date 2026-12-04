@@ -67,8 +67,7 @@ function videoEl(c) {
     var url = COMMONS + encodeURIComponent(c.commons) +
         (c.start ? "#t=" + c.start : "");
 
-    // Видео начинает грузиться только когда блок виден,
-    // чтобы несколько роликов не качались одновременно.
+
     function load() {
         if (!v.getAttribute("src")) {
             v.src = url;
@@ -90,7 +89,6 @@ function videoEl(c) {
     return v;
 }
 
-// Плеер
 function playerEl(c) {
     var wrap = document.createElement("div");
     wrap.className = "clip";
@@ -259,7 +257,7 @@ function playerEl(c) {
     return wrap;
 }
 
-// Таймкоды
+
 function finderEl(c) {
     var wrap = document.createElement("div");
     wrap.className = "clip";
