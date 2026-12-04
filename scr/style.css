@@ -641,3 +641,66 @@ footer div {
     margin: 0 auto;
 }
 /* Code by Neuron [Gos-Link] */
+
+.vbox {
+    position: relative;
+}
+
+.vbox .buf {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: 0;
+    background: #B22222;
+    pointer-events: none;
+    transition: width .3s;
+}
+
+.vbox .spin {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
+    border: 4px solid rgba(230, 223, 207, .3);
+    border-top-color: #E6DFCF;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: vspin .8s linear infinite;
+}
+
+.vbox .spin.on {
+    display: block;
+}
+
+.vbox .verr {
+    display: none;
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #E6DFCF;
+    font-size: 14px;
+    text-align: center;
+    pointer-events: none;
+}
+
+.vbox .verr.on {
+    display: block;
+}
+
+@keyframes vspin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vbox .spin {
+        animation-duration: 2.4s;
+    }
+}
