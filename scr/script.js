@@ -74,6 +74,8 @@ function playerEl(c) {
     wrap.className = "clip";
 
     var v = videoEl(c);
+    var whole = c.start === null || c.end === null;
+    c = { commons: c.commons, start: whole ? 0 : c.start, end: whole ? 0 : c.end };
     var len = c.end - c.start;
 
     var bar = document.createElement("div");
@@ -120,10 +122,16 @@ function playerEl(c) {
     mb.setAttribute("aria-label", "Звук");
 
     v.addEventListener("loadedmetadata", function () {
+        if (whole && isFinite(v.duration)) {
+            c.end = v.duration;
+            len = c.end - c.start;
+            seek.max = len;
+        }
         v.currentTime = c.start;
+        show();
     });
     v.addEventListener("timeupdate", function () {
-        if (v.currentTime >= c.end) {
+        if (c.end > 0 && v.currentTime >= c.end) {
             v.pause();
             v.currentTime = c.start;
         }
@@ -244,10 +252,10 @@ function filmEl(f) {
 
     if (c && c.yt && ready) {
         box.appendChild(ytEl(c));
-    } else if (c && c.commons && ready) {
-        box.appendChild(playerEl(c));
-    } else if (c && c.commons && FINDER) {
+    } else if (c && c.commons && FINDER && !ready) {
         box.appendChild(finderEl(c));
+    } else if (c && c.commons) {
+        box.appendChild(playerEl(c));
     }
 
     if (ready) {
