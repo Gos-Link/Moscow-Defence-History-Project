@@ -919,7 +919,7 @@ var DET = [
         var g = mk("g", { "class": "cs" });
         g0.appendChild(g);
         if (d[3] === "a") {
-            g.appendChild(mk("rect", { x: -16, y: -7, width: 32, height: 13, fill: "#EFECE1", stroke: "#1E1E1E", "stroke-width": 1 }));
+            g.appendChild(mk("rect", { x: -16, y: -7, width: 32, height: 13, fill: "#DFD3B2", stroke: "#1E1E1E", "stroke-width": 1 }));
             var t = mk("text", { x: 0, y: 3, "text-anchor": "middle", "class": "dt" });
             t.textContent = d[0];
             g.appendChild(t);
