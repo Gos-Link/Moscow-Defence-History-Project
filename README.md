@@ -70,65 +70,7 @@
 
 ## Архитектура репозитория
 
-```text
-Moscow-Defence-History-Project/
-├── .github/
-│   └── workflows/
-│       └── main.yml        # Автоматическая сборка и деплой на GitHub Pages
-├── scr/
-│   ├── index.html          # Структура и контент веб-страницы
-│   ├── style.css           # Стили: газетное оформление, карта, плееры
-│   ├── script.js           # Хронология, карта (зум, уровни детализации), видео- и аудиоплеер
-│   └── assets/
-│       ├── images/         # Архивные фото для хронологии (см. список ниже)
-│       └── audio/          # Треки для фоновой музыки (track1.mp3 … track4.mp3)
-├── LICENSE                 # Лицензия MIT
-└── README.md               # Документация проекта
-```text
-Moscow-Defence-History-Project/
-├── .github/
-│   └── workflows/
-│       └── main.yml     # Автоматическая сборка и деплой на GitHub Pages
-├── scr/
-│   ├── index.html       # Структура и контент веб-страницы
-│   ├── style.css        # Стилизация, адаптивная вёрстка и визуальное оформление
-│   └── script.js        # Интерактивная карта, раскрытие хронологии и логика
-├── LICENSE              # Лицензия MIT
-└── README.md            # Документация проекта
-```text
-Moscow-Defence-History-Project/
-├── .github/
-│   └── workflows/
-│       └── main.yml        # Автоматическая сборка и деплой на GitHub Pages
-├── scr/
-│   ├── index.html          # Структура и контент веб-страницы
-│   ├── style.css           # Стили: газетное оформление, карта, плееры
-│   ├── script.js           # Хронология, карта (зум, уровни детализации), видео- и аудиоплеер
-│   └── assets/
-│       ├── images/         # Архивные фото для хронологии (см. список ниже)
-│       └── audio/          # Треки для фоновой музыки (track1.mp3 … track4.mp3)
-├── LICENSE                 # Лицензия MIT
-└── README.md               # Документация проекта
-```
 
----
-
-## Схема работы и деплоя
-
-```text
-Moscow-Defence-History-Project/
-├── .github/
-│   └── workflows/
-│       └── main.yml        # Автоматическая сборка и деплой на GitHub Pages
-├── scr/
-│   ├── index.html          # Структура и контент веб-страницы
-│   ├── style.css           # Стили: газетное оформление, карта, плееры
-│   ├── script.js           # Хронология, карта (зум, уровни детализации), видео- и аудиоплеер
-│   └── assets/
-│       ├── images/         # Архивные фото для хронологии (см. список ниже)
-│       └── audio/          # Треки для фоновой музыки (track1.mp3 … track4.mp3)
-├── LICENSE                 # Лицензия MIT
-└── README.md               # Документация проекта
 ```mermaid
 flowchart LR
     subgraph SRC ["scr/ (Исходный код)"]
@@ -139,20 +81,6 @@ flowchart LR
 
     SRC -->|git push| Actions[.github/workflows/main.yml]
     Actions -->|автодеплой| Site([GitHub Pages])
-```text
-Moscow-Defence-History-Project/
-├── .github/
-│   └── workflows/
-│       └── main.yml        # Автоматическая сборка и деплой на GitHub Pages
-├── scr/
-│   ├── index.html          # Структура и контент веб-страницы
-│   ├── style.css           # Стили: газетное оформление, карта, плееры
-│   ├── script.js           # Хронология, карта (зум, уровни детализации), видео- и аудиоплеер
-│   └── assets/
-│       ├── images/         # Архивные фото для хронологии (см. список ниже)
-│       └── audio/          # Треки для фоновой музыки (track1.mp3 … track4.mp3)
-├── LICENSE                 # Лицензия MIT
-└── README.md               # Документация проекта
 ```
 
 ---
