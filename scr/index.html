@@ -129,14 +129,15 @@
             <div class="hero">
                 <p class="eb">03 · Рубежи обороны</p>
                 <h1>Карта<span class="g">битвы</span></h1>
-                <p class="lead">Нажмите на красную точку или город на схеме, либо выберите место в списке под картой.</p>
+                <p class="lead">Нажмите на красную точку или город на схеме, либо выберите место в списке под картой. Тяните карту и приближайте её колесом мыши, щипком или кнопками: чем ближе, тем больше деталей.</p>
             </div>
 
-            <div class="map">
+            <div class="map" id="map" data-lv="1">
+                <div class="view" id="view"><div class="vp" id="vp">
                 <svg viewBox="0 0 420 500" role="img" aria-label="Схема Битвы за Москву, осень 1941 года">
                     <rect width="420" height="500" fill="#EBE6DC"/>
 
-                    <g stroke="#b9ad92" stroke-width="1.6" stroke-dasharray="5 4" fill="none">
+                    <g class="rt" stroke="#b9ad92" stroke-width="1.6" stroke-dasharray="5 4" fill="none">
                         <path d="M272 146L150 142L103 188L40 226"/>
                         <path d="M272 146L229 112L215 80L148 92L82 70"/>
                         <path d="M272 146L215 248L128 342L55 408"/>
@@ -145,6 +146,7 @@
                     </g>
 
                     <g id="ar"></g>
+                    <g id="mv" class="lod lv2"></g>
 
                     <g id="fr"></g>
 
@@ -160,9 +162,17 @@
                     <text class="fr" transform="translate(338 455) rotate(-62)">Юго-Западный фронт</text>
                     <text class="fr" transform="translate(16 420) rotate(-90)">Группа армий «Центр»</text>
 
-                    <g id="un"></g>
+                    <g id="un" class="lod lv2"></g>
+                    <g id="det" class="lod lv3"></g>
                     <g id="nodes"></g>
                 </svg>
+                </div></div>
+                <div class="mc" role="group" aria-label="Масштаб карты">
+                    <button type="button" id="mz-in" aria-label="Приблизить">+</button>
+                    <button type="button" id="mz-out" aria-label="Отдалить">−</button>
+                    <button type="button" id="mz-rs" aria-label="Сброс масштаба">Сброс</button>
+                    <span id="mz-l" aria-live="off">×1.0</span>
+                </div>
             </div>
 
             <div class="leg">
@@ -208,7 +218,7 @@
                 </span>
             </div>
 
-            <p class="note">Схема не в масштабе</p>
+            <p class="note">Схема не в масштабе. Подробности появляются при приближении.</p>
 
             <div class="chips" id="chips"></div>
             <div class="c" id="info" aria-live="polite"></div>
@@ -294,14 +304,22 @@
     </footer>
 
     <div id="aud" class="aud" role="region" aria-label="Музыкальное сопровождение">
-        <button type="button" class="pp" id="aud-pp" aria-label="Играть">▶</button>
-        <span class="ti" id="aud-ti">♪ Музыка</span>
-        <button type="button" class="mo" id="aud-mo" aria-expanded="false" aria-label="Ещё">⋯</button>
-        <div class="ex">
-            <button type="button" id="aud-pv" aria-label="Предыдущий трек">⏮</button>
-            <button type="button" id="aud-nx" aria-label="Следующий трек">⏭</button>
-            <button type="button" id="aud-mu" aria-label="Выключить звук">🔊</button>
-            <input type="range" id="aud-vo" min="0" max="1" step="0.05" value="0.5" aria-label="Громкость">
+        <div class="vw">
+            <button type="button" class="rec" id="aud-pp" aria-label="Играть">
+                <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="bgc" cx="50" cy="50" r="46"/><circle class="prc" id="aud-pr" cx="50" cy="50" r="46"/></svg>
+                <span class="disc"></span>
+                <span class="arm"></span>
+            </button>
+            <button type="button" class="mo" id="aud-mo" aria-expanded="false" aria-label="Управление музыкой">♪</button>
+        </div>
+        <div class="tray">
+            <div class="row">
+                <button type="button" class="kb" id="aud-pv" aria-label="Предыдущий трек"></button>
+                <button type="button" class="kb" id="aud-nx" aria-label="Следующий трек"></button>
+                <button type="button" class="kb" id="aud-mu" aria-label="Выключить звук"></button>
+                <input type="range" id="aud-vo" min="0" max="1" step="0.05" value="0.5" aria-label="Громкость">
+            </div>
+            <div class="ti"><span id="aud-ti">♪ Музыка</span></div>
         </div>
     </div>
 
