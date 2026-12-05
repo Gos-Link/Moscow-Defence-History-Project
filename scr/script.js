@@ -1093,7 +1093,7 @@ var DET = [
 
 // ---------- Фоновая музыка (файлы кладите в assets/audio/) ----------
 var TRACKS = [
-    { title: "«Прощание славянки» (марш)", src: "assets/audio/track1.mp3" },
+    { title: "«Прощание славянки» (марш)", src: "assets/audio/track1.ogx" },
     { title: "«Священная война» (1941)", src: "assets/audio/track2.mp3" },
     { title: "«Варшавянка»", src: "assets/audio/track3.mp3" },
     { title: "Чайковский. «Славянский марш»", src: "assets/audio/track4.mp3" }
