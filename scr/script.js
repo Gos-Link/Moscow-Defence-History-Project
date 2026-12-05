@@ -90,7 +90,7 @@ function videoEl(c) {
 
 function playerEl(c) {
     var wrap = document.createElement("div");
-    wrap.className = "clip";
+    wrap.className = "clip tv";
 
     var v = videoEl(c);
     var whole = c.start === null || c.end === null;
@@ -186,7 +186,7 @@ function playerEl(c) {
         err.classList.add("on");
     });
 
-    var pb = btn("▶", "pb", function () {
+    var pb = btn("", "pb kn kb big", function () {
         err.classList.remove("on");
         toggle();
         if (!v.paused || v.getAttribute("src")) {
@@ -197,9 +197,9 @@ function playerEl(c) {
     });
     pb.setAttribute("aria-label", "Воспроизвести / пауза");
 
-    var mb = btn("🔊", "mb", function () {
+    var mb = btn("", "mb kn kb", function () {
         v.muted = !v.muted;
-        mb.textContent = v.muted ? "🔇" : "🔊";
+        mb.classList.toggle("off", v.muted);
     });
     mb.setAttribute("aria-label", "Звук");
 
@@ -220,10 +220,12 @@ function playerEl(c) {
         show();
     });
     v.addEventListener("play", function () {
-        pb.textContent = "❚❚";
+        pb.classList.add("on");
+        wrap.classList.add("on");
     });
     v.addEventListener("pause", function () {
-        pb.textContent = "▶";
+        pb.classList.remove("on");
+        wrap.classList.remove("on");
     });
     v.addEventListener("click", toggle);
     seek.addEventListener("input", function () {
@@ -236,7 +238,7 @@ function playerEl(c) {
     bar.appendChild(mb);
 
     if (wrap.requestFullscreen || wrap.webkitRequestFullscreen) {
-        bar.appendChild(btn("⛶", "fs", function () {
+        bar.appendChild(btn("", "fs kn kb", function () {
             (wrap.requestFullscreen || wrap.webkitRequestFullscreen).call(wrap);
         }));
     }
@@ -245,8 +247,14 @@ function playerEl(c) {
     box.appendChild(buf);
     box.appendChild(spin);
     box.appendChild(err);
-    wrap.appendChild(box);
-    wrap.appendChild(bar);
+    var body = document.createElement("div");
+    body.className = "tvb";
+    var bez = document.createElement("div");
+    bez.className = "bez";
+    bez.appendChild(box);
+    body.appendChild(bez);
+    body.appendChild(bar);
+    wrap.appendChild(body);
     show();
 
     wrap._reset = function () {
@@ -481,6 +489,9 @@ var PL = [
     ["Воронеж", 330, 482, 0, -8, "middle", "plain"]
 ];
 
+var LV2 = { "Клин": 1, "Можайск": 1, "Ржев": 1, "Вязьма": 1, "Мценск": 1, "Калуга": 1, "Рязань": 1, "Владимир": 1, "Курск": 1, "Воронеж": 1 };
+var LV3 = { "Дубосеково": 1, "Петрищево": 1, "Десант Старчака": 1, "Ильинский рубеж": 1, "Андреаполь": 1, "Рославль": 1, "Унеча": 1, "Шостка": 1, "Елец": 1 };
+
 var B = ["#8fb4e0", "#3a5f9c"];
 var R = ["#B22222", "#7a1414"];
 
@@ -625,6 +636,28 @@ AR.forEach(function (a) {
         "stroke-linejoin": "round",
         "fill-opacity": .55
     }));
+    // Упрощённая версия для приближения: тонкий путь движения с малой стрелкой
+    var bend = len * 0.08;
+    var mxp = (a[0] + a[2]) / 2 + nx * bend;
+    var myp = (a[1] + a[3]) / 2 + ny * bend;
+    var ang = Math.atan2(a[3] - myp, a[2] - mxp) * 180 / Math.PI;
+    var isRed = a[6] === R[1];
+    var mg = mk("g", { "class": "mvp" + (isRed ? " r" : "") });
+    mg.appendChild(mk("path", {
+        d: "M" + a[0] + " " + a[1] + "Q" + mxp.toFixed(1) + " " + myp.toFixed(1) + " " + a[2] + " " + a[3],
+        stroke: a[6]
+    }));
+    var tail = mk("g", { transform: "translate(" + a[0] + " " + a[1] + ")" });
+    var tc2 = mk("g", { "class": "cs" });
+    tc2.appendChild(mk("circle", { r: 2.4, fill: a[5], stroke: a[6], "stroke-width": 1 }));
+    tail.appendChild(tc2);
+    var head = mk("g", { transform: "translate(" + a[2] + " " + a[3] + ") rotate(" + ang.toFixed(1) + ")" });
+    var hc = mk("g", { "class": "cs" });
+    hc.appendChild(mk("polygon", { "class": "hd", points: "0,0 -9,-4.5 -9,4.5", fill: a[6], stroke: a[6] }));
+    head.appendChild(hc);
+    mg.appendChild(tail);
+    mg.appendChild(head);
+    document.getElementById("mv").appendChild(mg);
 });
 
 // ---------- Линии фронта и дивизии (в стиле штабной карты) ----------
@@ -674,14 +707,21 @@ function sampleFront(d) {
 
 var frg = document.getElementById("fr");
 
+function fpath(d, cls, stroke, w, o) {
+    return mk("path", {
+        d: d, "class": cls, stroke: stroke,
+        style: "--w:" + w + ";--o:" + o
+    });
+}
+
 FR.forEach(function (d) {
-    var g = mk("g", { fill: "none", "stroke-linecap": "butt", "stroke-linejoin": "round" });
+    var g = mk("g", { "class": "fl" });
     // враг: основная линия + зубцы
-    g.appendChild(mk("path", { d: d, stroke: "#27456f", "stroke-width": 3.4, transform: "translate(-6 0)" }));
-    g.appendChild(mk("path", { d: d, stroke: "#27456f", "stroke-width": 10, "stroke-dasharray": "2.2 9", transform: "translate(-9 0)" }));
+    g.appendChild(fpath(d, "fe", "#27456f", 3.4, -6));
+    g.appendChild(fpath(d, "tk", "#27456f", 10, -9));
     // наши: сплошная линия с пунктирной подсветкой
-    g.appendChild(mk("path", { d: d, stroke: "#B22222", "stroke-width": 4, transform: "translate(6 0)" }));
-    g.appendChild(mk("path", { d: d, stroke: "#F4D9C8", "stroke-width": 1, "stroke-dasharray": "5 5", transform: "translate(6 0)" }));
+    g.appendChild(fpath(d, "us", "#B22222", 4, 6));
+    g.appendChild(fpath(d, "hl", "#F4D9C8", 1, 6));
     frg.appendChild(g);
 });
 
@@ -708,7 +748,9 @@ UNITS.forEach(function (u) {
     var x = p.x + nx * off;
     var y = p.y + ny * off;
     var our = u[2] === "s";
-    var g = mk("g", { transform: "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ")" });
+    var g0 = mk("g", { transform: "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ")" });
+    var g = mk("g", { "class": "cs" });
+    g0.appendChild(g);
 
     g.appendChild(mk("rect", {
         x: -9, y: -6, width: 18, height: 12,
@@ -723,7 +765,7 @@ UNITS.forEach(function (u) {
     } else {
         g.appendChild(mk("circle", { cx: 0, cy: 0, r: 2.2, fill: "#fff" }));
     }
-    unitsG.appendChild(g);
+    unitsG.appendChild(g0);
 });
 
 var nodes = document.getElementById("nodes");
@@ -731,7 +773,7 @@ var chips = document.getElementById("chips");
 var info = document.getElementById("info");
 var SEL = [];
 
-function pick(i) {
+function pick(i, fromUi) {
     var p = PL[i];
     info.innerHTML = "";
 
@@ -758,6 +800,10 @@ function pick(i) {
         s.g.classList.toggle("sel", active);
         s.c.setAttribute("aria-pressed", active ? "true" : "false");
     });
+
+    if (fromUi && window.mapFocus) {
+        window.mapFocus(p[1], p[2], LV3[p[0]] ? 2.6 : (LV2[p[0]] ? 1.9 : 0));
+    }
 }
 
 var STAR = "0,-11 2.9,-3.6 10.5,-3.4 4.5,1.4 6.5,8.8 0,4.5 -6.5,8.8 -4.5,1.4 -10.5,-3.4 -2.9,-3.6";
@@ -769,31 +815,34 @@ var KEY = {
 };
 
 PL.forEach(function (p, i) {
-    var g = mk("g", { "class": "n" });
+    var g = mk("g", {
+        "class": "n" + (LV3[p[0]] ? " lod lv3" : (LV2[p[0]] ? " lod lv2" : "")),
+        transform: "translate(" + p[1] + " " + p[2] + ")"
+    });
+    var cs = mk("g", { "class": "cs" });
+    g.appendChild(cs);
     var selectable = p[6] !== "plain";
     var isMoscow = i === 0;
     var isFort = FORT[p[0]];
     var isKey = KEY[p[0]];
-    var cx = p[1];
-    var cy = p[2];
 
     if (isMoscow) {
-        g.appendChild(mk("polygon", {
+        cs.appendChild(mk("polygon", {
             "class": "mk", points: STAR, fill: "#9E2A2B", stroke: "#1E1E1E", "stroke-width": 1.6,
-            transform: "translate(" + cx + " " + cy + ") scale(1.25)", "stroke-linejoin": "round"
+            transform: "scale(1.25)", "stroke-linejoin": "round"
         }));
     } else if (isFort) {
-        g.appendChild(mk("path", {
+        cs.appendChild(mk("path", {
             "class": "mk", d: "M-7 7V-4H-4V-7H-1.5V-4H1.5V-7H4V-4H7V7Z", fill: "#4A5335", stroke: "#1E1E1E",
-            "stroke-width": 1.6, "stroke-linejoin": "round", transform: "translate(" + cx + " " + cy + ") scale(1.1)"
+            "stroke-width": 1.6, "stroke-linejoin": "round", transform: "scale(1.1)"
         }));
     } else if (isKey) {
-        g.appendChild(mk("circle", { "class": "mk", cx: cx, cy: cy, r: 6.5, fill: "#fff", stroke: "#1E1E1E", "stroke-width": 2.4 }));
-        g.appendChild(mk("circle", { cx: cx, cy: cy, r: 2.4, fill: "#1E1E1E" }));
+        cs.appendChild(mk("circle", { "class": "mk", cx: 0, cy: 0, r: 6.5, fill: "#fff", stroke: "#1E1E1E", "stroke-width": 2.4 }));
+        cs.appendChild(mk("circle", { cx: 0, cy: 0, r: 2.4, fill: "#1E1E1E" }));
     } else {
         var small = p[6] === "red" ? 6 : (selectable ? 4 : 2.6);
-        g.appendChild(mk("circle", {
-            cx: cx, cy: cy, r: small,
+        cs.appendChild(mk("circle", {
+            cx: 0, cy: 0, r: small,
             fill: p[6] === "red" ? "#B22222" : "#fff",
             stroke: p[6] === "red" ? "#fff" : "#1E1E1E",
             "stroke-width": p[6] === "red" ? 2 : 1.6
@@ -801,10 +850,9 @@ PL.forEach(function (p, i) {
     }
 
     var big = isMoscow || isFort || isKey;
-    var dx = p[3] * (big ? 1.5 : 1);
     var label = mk("text", {
-        x: cx + dx,
-        y: cy + p[4] + (big && p[4] < 0 ? -3 : 0),
+        x: p[3] * (big ? 1.5 : 1),
+        y: p[4] + (big && p[4] < 0 ? -3 : 0),
         "text-anchor": p[5]
     });
     label.textContent = p[0];
@@ -813,26 +861,26 @@ PL.forEach(function (p, i) {
     } else if (isFort || isKey) {
         label.setAttribute("style", "font-size:13px;font-weight:700");
     }
-    g.appendChild(label);
+    cs.appendChild(label);
 
     if (selectable) {
         g.setAttribute("tabindex", "0");
         g.setAttribute("role", "button");
         g.setAttribute("aria-label", p[0]);
         g.onclick = function () {
-            pick(i);
+            pick(i, true);
         };
         g.onkeydown = function (e) {
             if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
-                pick(i);
+                pick(i, true);
             }
         };
 
         var chip = document.createElement("button");
         chip.textContent = p[0];
         chip.onclick = function () {
-            pick(i);
+            pick(i, true);
         };
         chips.appendChild(chip);
 
@@ -855,6 +903,194 @@ PL.forEach(function (p, i) {
     });
 });
 
+// ---------- Детали при сильном приближении (уровень 3) ----------
+// [текст, x, y, тип]: a = номер армии, n = локальная пометка. Положение схематичное.
+var DET = [
+    ["16-я А", 196, 164, "a"], ["5-я А", 128, 164, "a"], ["30-я А", 238, 62, "a"],
+    ["49-я А", 238, 266, "a"], ["50-я А", 254, 308, "a"], ["3-я А", 92, 330, "a"], ["13-я А", 160, 372, "a"],
+    ["Можайская линия обороны", 150, 130, "n"], ["Волоколамское направление", 196, 104, "n"],
+    ["Варшавское шоссе", 262, 214, "n"], ["Вяземский котёл", 96, 206, "n"], ["Брянский котёл", 120, 360, "n"]
+];
+
+(function () {
+    var det = document.getElementById("det");
+    DET.forEach(function (d) {
+        var g0 = mk("g", { transform: "translate(" + d[1] + " " + d[2] + ")" });
+        var g = mk("g", { "class": "cs" });
+        g0.appendChild(g);
+        if (d[3] === "a") {
+            g.appendChild(mk("rect", { x: -16, y: -7, width: 32, height: 13, fill: "#EFECE1", stroke: "#1E1E1E", "stroke-width": 1 }));
+            var t = mk("text", { x: 0, y: 3, "text-anchor": "middle", "class": "dt" });
+            t.textContent = d[0];
+            g.appendChild(t);
+        } else {
+            var n = mk("text", { x: 0, y: 0, "text-anchor": "middle", "class": "dn" });
+            n.textContent = d[0];
+            g.appendChild(n);
+        }
+        det.appendChild(g0);
+    });
+})();
+
+// ---------- Pan & Zoom + семантический зум ----------
+(function () {
+    var map = document.getElementById("map");
+    var view = document.getElementById("view");
+    var vp = document.getElementById("vp");
+    var lab = document.getElementById("mz-l");
+    var MAXS = 4;
+    var s = 1;
+    var tx = 0;
+    var ty = 0;
+    var W = 0;
+    var H = 0;
+    var ptr = {};
+    var drag = null;
+    var pinch = null;
+    var moved = false;
+
+    function size() {
+        W = vp.offsetWidth;
+        H = vp.offsetHeight;
+    }
+
+    function apply(anim) {
+        s = Math.min(MAXS, Math.max(1, s));
+        tx = Math.min(0, Math.max(W * (1 - s), tx));
+        ty = Math.min(0, Math.max(H * (1 - s), ty));
+        vp.classList.toggle("anim", !!anim);
+        vp.style.transform = "translate3d(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px,0) scale(" + s.toFixed(3) + ")";
+        vp.style.setProperty("--k", Math.pow(s, -0.75).toFixed(3));
+        map.setAttribute("data-lv", s < 1.4 ? 1 : (s < 2.2 ? 2 : 3));
+        map.classList.toggle("zm", s > 1.02);
+        lab.textContent = "×" + s.toFixed(1);
+    }
+
+    function zoomAt(f, cx, cy, anim) {
+        var ns = Math.min(MAXS, Math.max(1, s * f));
+        var k = ns / s;
+        tx = cx - (cx - tx) * k;
+        ty = cy - (cy - ty) * k;
+        s = ns;
+        apply(anim);
+    }
+
+    function rel(e) {
+        var r = view.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
+    }
+
+    function pts() {
+        return Object.keys(ptr).map(function (k) { return ptr[k]; });
+    }
+
+    view.addEventListener("pointerdown", function (e) {
+        ptr[e.pointerId] = { x: e.clientX, y: e.clientY };
+        var p = pts();
+        size();
+        moved = false;
+        if (p.length === 1) {
+            drag = { x: e.clientX, y: e.clientY, tx: tx, ty: ty };
+        } else if (p.length === 2) {
+            pinch = { d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1 };
+            moved = true;
+        }
+    });
+
+    view.addEventListener("pointermove", function (e) {
+        if (!ptr[e.pointerId]) {
+            return;
+        }
+        ptr[e.pointerId] = { x: e.clientX, y: e.clientY };
+        var p = pts();
+        if (p.length >= 2 && pinch) {
+            var d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1;
+            var r = view.getBoundingClientRect();
+            var cx = (p[0].x + p[1].x) / 2 - r.left;
+            var cy = (p[0].y + p[1].y) / 2 - r.top;
+            zoomAt(d / pinch.d, cx, cy, false);
+            pinch.d = d;
+        } else if (p.length === 1 && drag) {
+            var dx = e.clientX - drag.x;
+            var dy = e.clientY - drag.y;
+            if (!moved && Math.hypot(dx, dy) > 6) {
+                moved = true;
+                try { view.setPointerCapture(e.pointerId); } catch (x) {}
+            }
+            if (moved) {
+                tx = drag.tx + dx;
+                ty = drag.ty + dy;
+                apply(false);
+            }
+        }
+    });
+
+    function up(e) {
+        delete ptr[e.pointerId];
+        var p = pts();
+        pinch = null;
+        if (p.length === 1) {
+            drag = { x: p[0].x, y: p[0].y, tx: tx, ty: ty };
+        } else {
+            drag = null;
+        }
+    }
+    view.addEventListener("pointerup", up);
+    view.addEventListener("pointercancel", up);
+
+    // после перетаскивания не считаем отпускание кликом по городу
+    view.addEventListener("click", function (e) {
+        if (moved) {
+            e.stopPropagation();
+            e.preventDefault();
+            moved = false;
+        }
+    }, true);
+
+    view.addEventListener("wheel", function (e) {
+        if (s <= 1 && e.deltaY > 0) {
+            return;
+        }
+        e.preventDefault();
+        size();
+        var c = rel(e);
+        zoomAt(Math.exp(-e.deltaY * 0.0016), c.x, c.y, false);
+    }, { passive: false });
+
+    document.getElementById("mz-in").onclick = function () {
+        size();
+        zoomAt(1.5, W / 2, H / 2, true);
+    };
+    document.getElementById("mz-out").onclick = function () {
+        size();
+        zoomAt(1 / 1.5, W / 2, H / 2, true);
+    };
+    document.getElementById("mz-rs").onclick = function () {
+        size();
+        s = 1;
+        tx = 0;
+        ty = 0;
+        apply(true);
+    };
+
+    // центрировать точку (в координатах схемы 420x500); ns = 0: не менять масштаб
+    window.mapFocus = function (x, y, ns) {
+        size();
+        s = Math.max(s, ns || 1);
+        tx = W / 2 - x * (W / 420) * s;
+        ty = H / 2 - y * (H / 500) * s;
+        apply(true);
+        view.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    };
+
+    window.addEventListener("resize", function () {
+        size();
+        apply(false);
+    });
+    size();
+    apply(false);
+})();
+
 // ---------- Фоновая музыка (файлы кладите в assets/audio/) ----------
 var TRACKS = [
     { title: "«Прощание славянки» (марш)", src: "assets/audio/track1.mp3" },
@@ -870,11 +1106,13 @@ var TRACKS = [
     }
     var pp = document.getElementById("aud-pp");
     var ti = document.getElementById("aud-ti");
+    var pr = document.getElementById("aud-pr");
     var mo = document.getElementById("aud-mo");
     var pv = document.getElementById("aud-pv");
     var nx = document.getElementById("aud-nx");
     var mu = document.getElementById("aud-mu");
     var vo = document.getElementById("aud-vo");
+    var CIRC = 289;
 
     var a = new Audio();
     a.preload = "none";
@@ -890,17 +1128,27 @@ var TRACKS = [
     } catch (e) {}
     a.volume = parseFloat(vo.value);
 
+    function title(t) {
+        ti.textContent = "♪ " + t;
+        ti.parentNode.classList.toggle("mq", t.length > 18);
+    }
+
+    function ring(f) {
+        pr.style.strokeDashoffset = (CIRC * (1 - Math.max(0, Math.min(1, f)))).toFixed(1);
+    }
+
     function paint() {
-        pp.textContent = a.paused ? "▶" : "❚❚";
+        root.classList.toggle("play", !a.paused);
         pp.setAttribute("aria-label", a.paused ? "Играть" : "Пауза");
-        mu.textContent = a.muted || a.volume === 0 ? "🔇" : "🔊";
+        mu.classList.toggle("off", a.muted || a.volume === 0);
         mu.setAttribute("aria-label", a.muted ? "Включить звук" : "Выключить звук");
     }
 
     function setTrack(n, play) {
         cur = (n + TRACKS.length) % TRACKS.length;
         a.src = TRACKS[cur].src;
-        ti.textContent = "♪ " + TRACKS[cur].title;
+        title(TRACKS[cur].title);
+        ring(0);
         if (play) {
             start();
         }
@@ -951,6 +1199,11 @@ var TRACKS = [
     a.addEventListener("play", paint);
     a.addEventListener("pause", paint);
     a.addEventListener("volumechange", paint);
+    a.addEventListener("timeupdate", function () {
+        if (a.duration && isFinite(a.duration)) {
+            ring(a.currentTime / a.duration);
+        }
+    });
     a.addEventListener("playing", function () {
         fails = 0;
     });
@@ -962,7 +1215,8 @@ var TRACKS = [
         if (fails < TRACKS.length) {
             setTrack(cur + 1, !userPaused);
         } else {
-            ti.textContent = "♪ Нет файлов в assets/audio";
+            title("Нет файлов в assets/audio");
+            ring(0);
             a.removeAttribute("src");
             paint();
         }
