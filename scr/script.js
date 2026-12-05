@@ -34,7 +34,7 @@ var FILMS = {
         title: "«28 панфиловцев» (2016)",
         text: "Эпизод: бой у разъезда Дубосеково 16 ноября 1941 года.",
         q: "28 панфиловцев 2016 фильм",
-        note: "Справка: историки спорят о деталях подвига (число бойцов, подробности боя). Фильм — художественная версия событий."
+        note: "Справка: историки спорят о деталях подвига (число бойцов, подробности боя). Фильм -- художественная версия событий."
     },
     zoya: {
         title: "«Зоя» (1944, реж. Л. Арнштам)",
@@ -65,7 +65,6 @@ function videoEl(c) {
     v.setAttribute("playsinline", "");
     var url = COMMONS + encodeURIComponent(c.commons) +
         (c.start ? "#t=" + c.start : "");
-
 
     function load() {
         if (!v.getAttribute("src")) {
@@ -264,7 +263,6 @@ function playerEl(c) {
     return wrap;
 }
 
-
 function finderEl(c) {
     var wrap = document.createElement("div");
     wrap.className = "clip";
@@ -396,7 +394,6 @@ function filmEl(f) {
     return box;
 }
 
-// ---------- Иллюстрации (кладите файлы в assets/images/) ----------
 var PH = {
     typhoon:  { src: "assets/images/typhoon.jpg",  cap: "Немецкая колонна на дороге к Вязьме, октябрь 1941.", need: "Архивное фото: наступление вермахта (операция «Тайфун»), октябрь 1941" },
     zhukov:   { src: "assets/images/zhukov.jpg",   cap: "Г. К. Жуков, командующий Западным фронтом.", need: "Портрет Г. К. Жукова, осень 1941" },
@@ -636,7 +633,6 @@ AR.forEach(function (a) {
         "stroke-linejoin": "round",
         "fill-opacity": .55
     }));
-    // Упрощённая версия для приближения: тонкий путь движения с малой стрелкой
     var bend = len * 0.08;
     var mxp = (a[0] + a[2]) / 2 + nx * bend;
     var myp = (a[1] + a[3]) / 2 + ny * bend;
@@ -660,7 +656,6 @@ AR.forEach(function (a) {
     document.getElementById("mv").appendChild(mg);
 });
 
-// ---------- Линии фронта и дивизии (в стиле штабной карты) ----------
 var FR = [
     "M236 46C150 38 80 40 66 70C50 110 70 150 60 200C50 250 70 300 100 330C90 380 100 420 120 470",
     "M248 56C268 76 255 100 262 125C268 150 252 175 258 205C262 235 250 255 268 275C285 262 305 262 300 285C295 310 262 330 255 350C248 375 262 395 255 420"
@@ -716,16 +711,14 @@ function fpath(d, cls, stroke, w, o) {
 
 FR.forEach(function (d) {
     var g = mk("g", { "class": "fl" });
-    // враг: основная линия + зубцы
     g.appendChild(fpath(d, "fe", "#27456f", 3.4, -6));
     g.appendChild(fpath(d, "tk", "#27456f", 10, -9));
-    // наши: сплошная линия с пунктирной подсветкой
     g.appendChild(fpath(d, "us", "#B22222", 4, 6));
     g.appendChild(fpath(d, "hl", "#F4D9C8", 1, 6));
     frg.appendChild(g);
 });
 
-// [фронт, положение 0..1, сторона g|s, тип i|t|a]
+
 var UNITS = [
     [0, .21, "g", "i"], [0, .45, "g", "t"], [0, .80, "g", "a"],
     [0, .33, "s", "i"], [0, .58, "s", "i"], [0, .93, "s", "a"],
@@ -903,8 +896,7 @@ PL.forEach(function (p, i) {
     });
 });
 
-// ---------- Детали при сильном приближении (уровень 3) ----------
-// [текст, x, y, тип]: a = номер армии, n = локальная пометка. Положение схематичное.
+
 var DET = [
     ["16-я А", 196, 164, "a"], ["5-я А", 128, 164, "a"], ["30-я А", 238, 62, "a"],
     ["49-я А", 238, 266, "a"], ["50-я А", 254, 308, "a"], ["3-я А", 92, 330, "a"], ["13-я А", 160, 372, "a"],
@@ -932,7 +924,6 @@ var DET = [
     });
 })();
 
-// ---------- Pan & Zoom + семантический зум ----------
 (function () {
     var map = document.getElementById("map");
     var view = document.getElementById("view");
@@ -1038,7 +1029,7 @@ var DET = [
     view.addEventListener("pointerup", up);
     view.addEventListener("pointercancel", up);
 
-    // после перетаскивания не считаем отпускание кликом по городу
+    
     view.addEventListener("click", function (e) {
         if (moved) {
             e.stopPropagation();
@@ -1073,8 +1064,7 @@ var DET = [
         apply(true);
     };
 
-    // центрировать точку (в координатах схемы 420x500); ns = 0: не менять масштаб
-    window.mapFocus = function (x, y, ns) {
+        window.mapFocus = function (x, y, ns) {
         size();
         s = Math.max(s, ns || 1);
         tx = W / 2 - x * (W / 420) * s;
@@ -1091,7 +1081,6 @@ var DET = [
     apply(false);
 })();
 
-// ---------- Фоновая музыка (файлы кладите в assets/audio/) ----------
 var TRACKS = [
     { title: "«Прощание славянки» (марш)", src: "assets/audio/track1.mp3" },
     { title: "«Священная война» (1941)", src: "assets/audio/track2.mp3" },
@@ -1224,7 +1213,8 @@ var TRACKS = [
 
     setTrack(0, false);
 
-    // Политика автовоспроизведения: музыка стартует после первого касания страницы.
+
+
     function firstGesture(e) {
         if (root.contains(e.target)) {
             cleanup();
@@ -1252,3 +1242,4 @@ window.addEventListener("hashchange", function () {
     go(location.hash.slice(1));
 });
 /* Code by Neuron [Gos-Link] */
+
